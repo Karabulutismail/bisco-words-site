@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bisco English Words · Bisco Radio quiz</title>
+<title>Bisco English · Bisco Radio quiz</title>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../gorseller/uygulama-simge/simge-192.png">
 <link rel="apple-touch-icon" href="../gorseller/uygulama-simge/simge-180.png">
@@ -242,7 +242,7 @@ img{-webkit-user-drag:none;user-select:none}
   document.getElementById('rozet').textContent = TEKRAR ? TEKRAR_BAS + '–' + BOLGE : BOLGE;
   if (TEKRAR) document.getElementById('rozet').classList.add('tekrar');
   document.getElementById('tema').textContent = TEKRAR ? 'Review' : B.baslik;
-  document.title = (TEKRAR ? 'Review ' + TEKRAR_BAS + '–' + BOLGE : B.baslik) + ' · Bisco Radio quiz · Bisco English Words';
+  document.title = (TEKRAR ? 'Review ' + TEKRAR_BAS + '–' + BOLGE : B.baslik) + ' · Bisco Radio quiz · Bisco English';
   // d: ilk denemede doğru (altın); yarim: sonradan bulundu (soluk sarı); kayip: şu an kullanılmıyor (gri, çizik)
   const YILDIZ = (d, kayip, yarim) => `<svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${d ? '#FFC93C' : yarim ? '#9C8A5A' : kayip ? '#8A8FA8' : '#4A4F8F'}" stroke="${d ? '#E0A400' : yarim ? '#C9B27A' : kayip ? '#B4B8CC' : '#6A70B0'}" stroke-width="1.3" stroke-linejoin="round"/>${kayip ? '<path d="M6 18 18 6" stroke="#D8DBE8" stroke-width="2.2" stroke-linecap="round"/>' : ''}</svg>`;
   const NOTA = '<svg viewBox="0 0 24 24"><path d="M9 17.5V5l11-2v12.5" fill="none" stroke="#FFC93C" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3" fill="#FFC93C"/><circle cx="17.5" cy="15.5" r="3" fill="#FFC93C"/></svg>';

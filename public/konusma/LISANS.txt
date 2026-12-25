@@ -1,4 +1,4 @@
-Bisco English Words - cihazda konuşma tanıma / on-device speech recognition
+Bisco English - cihazda konuşma tanıma / on-device speech recognition
 
 vosk.js
   vosk-browser 0.0.8 - https://github.com/ccoreilly/vosk-browser

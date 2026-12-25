@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bisco English Words · Bisco Radio quiz</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../gorseller/uygulama-simge/simge-192.png">
+<link rel="apple-touch-icon" href="../gorseller/uygulama-simge/simge-180.png">
+<meta name="theme-color" content="#2B2F5E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!--
+  Bisco English Words · Bisco Radio quiz (16 Aralık 2026). Örnek: Colors (bölge 3). Ders planındaki "Oyun parkı" oyunlarından biri.
+  Kullanıcı: "bonus durak olarak başlamadan önce pop the balloon ve Bisco Radio quiz alıştırmaları için de birer örnek ver".
+  BiscoDad Bisco Radio'nun sunucusu (KARAKTER KİTABI: soru, oyun, yarışma). İlk sürüm ÇALIŞMA BELGELERİ\Oyun demoları (emoji, 3 seçenek, Kokoro).
+  - Adres: radyo/?bolge=3   &tohum=N  her açılışta aynı sıra   &muzik=1  fon müziği açık
+  - 10 soru: radyo kelimeyi söyler, 4 resimden doğrusu seçilir. Süre çubuğu 10 sn. Soru kaybedilmez, puan düşer (kullanıcı: "hakkı tamamen gitmesin ama alacağı puan azalıyor"):
+    ilk denemede 10 + kalan saniye, 2. denemede 5, sonrası ya da süre bittikten sonra 2. Yanlış resim sallanır ve soluklaşır; 2. yanlışta ya da süre bitince doğru resim parlar.
+    Yıldız yuvası ilk denemede altın, sonra bulunursa soluk. Bitişte yıldız: ilk denemede 9–10 doğru 3, 6–8 doğru 2, daha az 1.
+    Radyoya dokununca kelime yeniden söylenir. Yazı yok (puan ve sayılar rakam): iki kolda da oynanır.
+  - Ses: kelimeler ortak/muzik.js BiscoSes.kelime (Brittney önce); BiscoDad sözleri ElevenLabs Eric (Oyun yönergeleri\BiscoDad Eric\:
+    welcome-to-bisco-radio + listen-and-tap açılışta; kombo övgüsü great / well-done / awesome; yayında bu klasör de kopyalanmalı); bitiş BiscoSes.soz('you-did-it'). Zil sesleri Web Audio.
+  - Gösteri için: button.secim[data-s], #oynat, #radyo, window.BiscoRadyo (durum, hedef), document 'radyo' olayı (basladi | soru | dogru | yanlis | sure | bitti).
+-->
+<style>
+:root{
+  --zemin:#FFF4DF; --murekkep:#4A2E14; --kart:#FFFFFF; --kart-golge:#C9C3E8;
+  --yesil:#3DB46D; --yesil-koyu:#2A8A50; --turuncu:#F29B38; --turuncu-koyu:#C9741A; --sari:#FFC93C; --sari-koyu:#E0A400; --dogru:#DDF6E5; --ipucu:#FFF1B8;
+  --W:min(100vw, 100dvh * 9 / 16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#2B2F5E;color:#FFF4DF;font-family:"Nunito","Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;
+  user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+img{-webkit-user-drag:none;user-select:none}
+/* stüdyo: lacivert-mor, iki spot ışığı */
+#sahne{position:relative;width:var(--W);height:min(100dvh, var(--W) * 2.17);display:flex;flex-direction:column;overflow:hidden;
+  background:radial-gradient(60% 30% at 22% 22%,rgba(255,220,140,.22),transparent 70%),radial-gradient(60% 30% at 80% 20%,rgba(160,200,255,.18),transparent 70%),
+             linear-gradient(#3A3F7A 0%,#2B2F5E 55%,#22264D 100%)}
+#ust{flex:none;display:flex;align-items:center;gap:calc(var(--W) * .03);padding:calc(var(--W) * .05) calc(var(--W) * .045) calc(var(--W) * .01)}
+.ikon-dugme{flex:none;width:calc(var(--W) * .115);height:calc(var(--W) * .115);border-radius:50%;display:grid;place-items:center;background:var(--kart);box-shadow:0 3px 0 #171A3A}
+.ikon-dugme svg{width:55%;height:55%}
+#rozet{flex:none;width:calc(var(--W) * .13);height:calc(var(--W) * .13);border-radius:50%;background:var(--turuncu);color:#fff;box-shadow:0 4px 0 var(--turuncu-koyu);
+  display:grid;place-items:center;font-weight:900;font-size:calc(var(--W) * .066);letter-spacing:-1px}
+#rozet.tekrar{width:auto;min-width:calc(var(--W) * .13);padding:0 calc(var(--W) * .025);border-radius:calc(var(--W) * .065);font-size:calc(var(--W) * .05);background:#F2B21E;box-shadow:0 4px 0 #9A6400}   /* tekrar radyosu: "1–5" (20 Aralık 2026) */
+#baslik{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--W) * .012)}
+#tema{font-weight:900;font-size:calc(var(--W) * .068);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#yuvalar{display:flex;gap:calc(var(--W) * .006)}
+#yuvalar i{width:calc(var(--W) * .052);height:calc(var(--W) * .052);display:grid;place-items:center}
+#yuvalar svg{width:100%;height:100%}
+#yuvalar i.dolu svg{animation:yuvaParla .55s cubic-bezier(.3,1.6,.6,1);filter:drop-shadow(0 0 3px rgba(255,201,60,.9))}
+@keyframes yuvaParla{0%{transform:scale(.3) rotate(-40deg)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+
+/* sunucu ve radyo */
+#studyo{position:relative;flex:none;height:calc(var(--W) * .56);display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--W) * .02);padding:0 calc(var(--W) * .04)}
+#studyo::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:calc(var(--W) * .05);border-radius:calc(var(--W) * .02);background:linear-gradient(#8B5A2B,#6B4220);box-shadow:0 4px 0 #3E2614}
+#dad{position:relative;z-index:1;height:calc(var(--W) * .5);margin-bottom:calc(var(--W) * .02);transform-origin:50% 100%}
+#dad.konus{animation:konus .5s ease-in-out infinite alternate}
+#dad.sevin{animation:sevin .6s cubic-bezier(.3,1.6,.6,1)}
+@keyframes konus{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg) scale(1.02)}}
+@keyframes sevin{0%,100%{transform:translateY(0)}40%{transform:translateY(-10%)}}
+#radyo{position:relative;z-index:1;width:calc(var(--W) * .46);margin-bottom:calc(var(--W) * .035)}
+#radyo svg{display:block;width:100%;height:auto;overflow:visible}
+#radyo .isik{transition:fill .2s}
+#radyo.calar .isik{fill:#FF4D3D;filter:drop-shadow(0 0 4px #FF4D3D)}
+#radyo.calar .izgara{animation:titre .18s linear infinite alternate}
+@keyframes titre{from{transform:scale(1)}to{transform:scale(1.03)}}
+#radyo .izgara{transform-origin:36% 60%;transform-box:view-box}
+.dalga{position:absolute;left:30%;top:30%;width:calc(var(--W) * .12);height:calc(var(--W) * .12);border-radius:50%;border:3px solid rgba(255,230,160,.85);opacity:0;pointer-events:none}
+#radyo.calar .dalga{animation:dalga 1.2s ease-out infinite}
+#radyo.calar .dalga:nth-of-type(2){animation-delay:.4s}
+#radyo.calar .dalga:nth-of-type(3){animation-delay:.8s}
+@keyframes dalga{from{transform:scale(.6);opacity:.9}to{transform:scale(3.2);opacity:0}}
+#radyo:active{transform:translateY(2px)}
+/* kombo rozeti: üst üste ilk denemede doğru sayısı (×2, ×3…) radyonun üstünde belirir */
+#kombo{position:absolute;right:-4%;top:-20%;z-index:2;min-width:calc(var(--W) * .15);padding:calc(var(--W) * .012) calc(var(--W) * .025);border-radius:999px;
+  background:linear-gradient(#FF8A3D,#E8551F);color:#fff;font-weight:900;font-size:calc(var(--W) * .06);text-align:center;box-shadow:0 3px 0 #9A3412;
+  opacity:0;transform:scale(.3);pointer-events:none}
+#kombo.gel{animation:komboGel 1.9s cubic-bezier(.3,1.6,.6,1) forwards}
+@keyframes komboGel{0%{opacity:0;transform:scale(.3) rotate(-20deg)}15%{opacity:1;transform:scale(1.3) rotate(6deg)}25%{transform:scale(1) rotate(0)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9) translateY(-30%)}}
+
+/* süre ve puan */
+#cubuk-satir{flex:none;display:flex;align-items:center;gap:calc(var(--W) * .025);padding:calc(var(--W) * .035) calc(var(--W) * .05) calc(var(--W) * .02)}
+/* puan barı: bu sorudan alınabilecek puan (en çok 20). Süreyle azalır, yanlışta 5'e, sonra 2'ye düşer; rakam barın üstünde */
+#sure{position:relative;flex:1;height:calc(var(--W) * .085);border-radius:999px;background:#171A3A;overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.3),0 0 0 2px #4A4F8F}
+#sure i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:999px;background:linear-gradient(#7FE0A0,#3DB46D);transform-origin:left;transform:scaleX(1);transition:transform .15s linear,background .3s}
+#sure.orta i{background:linear-gradient(#FFD36A,#F2A41E)}
+#sure.az i{background:linear-gradient(#FF8A7A,#E0473A)}
+#sure.dus{animation:dus .5s}
+@keyframes dus{0%,100%{transform:none}25%{transform:translateX(-3%)}50%{transform:translateX(3%)}75%{transform:translateX(-2%)}}
+.uc-rakam{flex:none;font-weight:900;font-size:calc(var(--W) * .045);color:#B8BCE0;font-variant-numeric:tabular-nums;margin:0 calc(var(--W) * -.012)}
+#deger{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--W) * .058);color:#fff;
+  text-shadow:0 2px 0 rgba(0,0,0,.45);font-variant-numeric:tabular-nums;pointer-events:none}
+.eksi-puan{position:absolute;z-index:4;font-weight:900;font-size:calc(var(--W) * .08);color:#FF6B5B;text-shadow:0 2px 0 #7A1E14;pointer-events:none;animation:eksiUc 1.1s ease-out forwards}
+@keyframes eksiUc{from{transform:translate(-50%,0) scale(.6);opacity:0}20%{opacity:1;transform:translate(-50%,10%) scale(1.2)}to{transform:translate(-50%,120%) scale(1);opacity:0}}
+#puan{flex:none;min-width:calc(var(--W) * .22);height:calc(var(--W) * .1);border-radius:calc(var(--W) * .03);background:#171A3A;box-shadow:inset 0 0 0 2px #4A4F8F;
+  display:flex;align-items:center;justify-content:center;gap:calc(var(--W) * .015);font-weight:900;font-size:calc(var(--W) * .06);color:var(--sari);font-variant-numeric:tabular-nums}
+#puan svg{width:calc(var(--W) * .06);height:calc(var(--W) * .06)}
+#puan.art{animation:art .45s cubic-bezier(.3,1.6,.6,1)}
+@keyframes art{50%{transform:scale(1.25)}}
+.ucan-puan{position:absolute;z-index:4;font-weight:900;font-size:calc(var(--W) * .075);color:var(--sari);text-shadow:0 2px 0 #7A5200;pointer-events:none;animation:puanUc .9s ease-out forwards}
+@keyframes puanUc{from{transform:translate(-50%,0) scale(.6);opacity:0}25%{opacity:1;transform:translate(-50%,-30%) scale(1.15)}to{transform:translate(-50%,-160%) scale(1);opacity:0}}
+
+/* seçenekler 2 × 2 */
+#secenekler{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:calc(var(--W) * .04);padding:calc(var(--W) * .03) calc(var(--W) * .07) calc(var(--W) * .09)}
+.secim{min-width:0;min-height:0;border-radius:calc(var(--W) * .06);background:var(--kart);box-shadow:0 calc(var(--W) * .014) 0 var(--kart-golge);display:grid;place-items:center;padding:9%;
+  grid-template:100% / 100%;overflow:hidden;transition:transform .15s,opacity .3s,background .2s;animation:gel .35s cubic-bezier(.3,1.4,.6,1) backwards}
+.secim img{width:100%;height:100%;object-fit:contain;pointer-events:none;min-width:0;min-height:0}
+.secim:nth-child(2){animation-delay:.06s}.secim:nth-child(3){animation-delay:.12s}.secim:nth-child(4){animation-delay:.18s}
+.secim:active{transform:translateY(3px)}
+.secim.yanlis{animation:salla .45s}
+.secim.soluk{opacity:.35;pointer-events:none}
+.secim.dogru{background:var(--dogru);box-shadow:0 calc(var(--W) * .014) 0 var(--yesil),0 0 0 calc(var(--W) * .012) var(--yesil);transform:scale(1.05)}
+.secim.ipucu{background:var(--ipucu);box-shadow:0 calc(var(--W) * .014) 0 var(--sari-koyu),0 0 0 calc(var(--W) * .014) rgba(255,201,60,.7);animation:ipucu 1s ease-in-out infinite}
+@keyframes gel{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes salla{0%,100%{transform:translateX(0)}20%{transform:translateX(-8%)}40%{transform:translateX(8%)}60%{transform:translateX(-5%)}80%{transform:translateX(5%)}}
+@keyframes ipucu{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+#basla{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,22,50,.35);z-index:5}
+#basla[hidden]{display:none}
+.oynat{width:calc(var(--W) * .34);height:calc(var(--W) * .34);border-radius:50%;background:url(../gorseller/simge/oynat.png) center/100% 100% no-repeat;
+  filter:drop-shadow(0 6px 5px rgba(0,0,0,.35));animation:nabiz 1.6s ease-in-out infinite}
+@keyframes nabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+#bitis{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,16,40,.6);z-index:6}
+#bitis[hidden]{display:none}
+.bitis-kart{width:78%;border-radius:calc(var(--W) * .07);background:var(--kart);color:var(--murekkep);box-shadow:0 calc(var(--W) * .02) 0 #8E87C4;padding:calc(var(--W) * .06) calc(var(--W) * .05);
+  display:flex;flex-direction:column;align-items:center;gap:calc(var(--W) * .035);animation:kartGel .55s cubic-bezier(.3,1.5,.6,1)}
+.bitis-yildiz{display:flex;gap:calc(var(--W) * .02)}
+.bitis-yildiz svg{width:calc(var(--W) * .17);height:calc(var(--W) * .17);animation:yuvaParla .6s cubic-bezier(.3,1.6,.6,1) backwards}
+.bitis-yildiz svg:nth-child(2){animation-delay:.18s;transform:translateY(-12%)}
+.bitis-yildiz svg:nth-child(3){animation-delay:.36s}
+.bitis-puan{display:flex;align-items:center;gap:calc(var(--W) * .02);font-weight:900;font-size:calc(var(--W) * .11);color:var(--turuncu-koyu)}
+.bitis-puan svg{width:calc(var(--W) * .1);height:calc(var(--W) * .1)}
+/* 19 Aralık 2026 (oyun değerlendirmesi E15: "Radyo puanı hiçbir yerde kullanılmıyor"): en iyi puan kupayla; geçilince "yeni rekor" kutlaması. Yazı yok, rakam ve simge. */
+.rekor{display:flex;align-items:center;gap:calc(var(--W) * .02);font-weight:900;color:var(--sari-koyu);font-size:calc(var(--W) * .075)}
+.rekor[hidden]{display:none}
+.rekor svg{width:calc(var(--W) * .085);height:calc(var(--W) * .085);flex:none}
+.bitis-rekor{padding:calc(var(--W) * .012) calc(var(--W) * .04);border-radius:999px;background:#FFF3CF;box-shadow:0 calc(var(--W) * .008) 0 #E8C98F}
+.bitis-rekor.yeni{background:linear-gradient(#FFE07A,#FFC93C);color:#7A4A00;box-shadow:0 calc(var(--W) * .01) 0 var(--sari-koyu),0 0 calc(var(--W) * .05) rgba(255,201,60,.9);animation:rekorYeni 1s cubic-bezier(.3,1.6,.6,1) .5s backwards,rekorParla 1.4s ease-in-out 1.5s infinite}
+.bitis-rekor.yeni svg{animation:rekorKupa 1.4s ease-in-out 1.5s infinite}
+@keyframes rekorYeni{0%{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.25) rotate(4deg);opacity:1}100%{transform:none}}
+@keyframes rekorParla{50%{box-shadow:0 calc(var(--W) * .01) 0 var(--sari-koyu),0 0 calc(var(--W) * .09) rgba(255,201,60,1)}}
+@keyframes rekorKupa{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(12deg) scale(1.1)}}
+#basla{flex-direction:column;gap:calc(var(--W) * .05)}
+#basla:not([hidden]){display:flex;align-items:center;justify-content:center}
+.basla-rekor{padding:calc(var(--W) * .015) calc(var(--W) * .045);border-radius:999px;background:rgba(23,26,58,.85);box-shadow:inset 0 0 0 2px #4A4F8F;color:var(--sari)}
+.bitis-dugmeler{display:flex;gap:calc(var(--W) * .08)}
+.bitis-dugmeler button{width:calc(var(--W) * .22);height:calc(var(--W) * .22);border-radius:50%;background:center/100% 100% no-repeat;filter:drop-shadow(0 5px 4px rgba(0,0,0,.22))}
+#yeniden{background-image:url(../gorseller/simge/tekrar.png)}
+#sonraki{background-image:url(../gorseller/simge/ileri.png)}
+@keyframes kartGel{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.kivilcim{position:absolute;width:calc(var(--W) * .025);height:calc(var(--W) * .025);border-radius:3px;pointer-events:none;z-index:7;animation:kivil 1.1s ease-out forwards}
+@keyframes kivil{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+#uyari{position:absolute;left:4%;right:4%;bottom:2%;background:#C62828;color:#fff;font:700 14px sans-serif;padding:6px 10px;border-radius:8px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="sahne">
+  <div id="ust">
+    <a class="ikon-dugme" href="../dunya/" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7" fill="none" stroke="#4A2E14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 10v9h11v-9" fill="#F29B38" stroke="#4A2E14" stroke-width="2.2" stroke-linejoin="round"/><path d="M10.5 19v-5h3v5" fill="#fff" stroke="#4A2E14" stroke-width="2" stroke-linejoin="round"/></svg></a>
+    <div id="rozet"></div>
+    <div id="baslik"><div id="tema"></div><div id="yuvalar"></div></div>
+  </div>
+  <div id="studyo">
+    <img id="dad" alt="" draggable="false" src="../app/karakter/biscodad-point.png">
+    <button id="radyo" aria-label="Listen again">
+      <i class="dalga"></i><i class="dalga"></i><i class="dalga"></i><b id="kombo"></b>
+      <svg viewBox="0 0 200 150">
+        <path d="M120 22 158 0" stroke="#D9D2C2" stroke-width="4" stroke-linecap="round"/><circle cx="158" cy="0" r="5" fill="#E8E1D0"/>
+        <rect x="6" y="22" width="188" height="122" rx="22" fill="#B8733A"/>
+        <rect x="6" y="22" width="188" height="122" rx="22" fill="none" stroke="#7A4524" stroke-width="5"/>
+        <rect x="14" y="30" width="172" height="10" rx="5" fill="#D99A5C" opacity=".7"/>
+        <g class="izgara"><circle cx="72" cy="88" r="44" fill="#F3E3C3" stroke="#7A4524" stroke-width="5"/>
+          <g stroke="#B8733A" stroke-width="4" stroke-linecap="round"><path d="M40 72h64M34 84h76M34 96h76M40 108h64M52 60h40M52 120h40"/></g></g>
+        <rect x="128" y="50" width="52" height="30" rx="8" fill="#FFF1C9" stroke="#7A4524" stroke-width="4"/>
+        <g stroke="#B8733A" stroke-width="2.5"><path d="M136 58v14M144 58v10M152 58v14M160 58v10M168 58v14"/></g>
+        <path d="M150 54v22" stroke="#E0392B" stroke-width="3"/>
+        <circle cx="140" cy="108" r="13" fill="#7A4524"/><circle cx="140" cy="108" r="8" fill="#D99A5C"/>
+        <circle cx="170" cy="108" r="13" fill="#7A4524"/><circle cx="170" cy="108" r="8" fill="#D99A5C"/>
+        <circle class="isik" cx="176" cy="38" r="6" fill="#7A3A30" stroke="#5A2A20" stroke-width="2"/>
+        <rect x="26" y="140" width="22" height="10" rx="3" fill="#7A4524"/><rect x="152" y="140" width="22" height="10" rx="3" fill="#7A4524"/>
+      </svg>
+    </button>
+  </div>
+  <div id="cubuk-satir"><span class="uc-rakam">0</span><div id="sure"><i></i><b id="deger">20</b></div><span class="uc-rakam">20</span><div id="puan"></div></div>
+  <div id="secenekler"></div>
+  <div id="basla"><button class="oynat" id="oynat" aria-label="Play"></button><div class="rekor basla-rekor" id="basla-rekor" aria-label="Best score" hidden></div></div>
+  <div id="bitis" hidden><div class="bitis-kart"><div class="bitis-yildiz" id="bitis-yildiz"></div><div class="bitis-puan" id="bitis-puan"></div>
+    <div class="rekor bitis-rekor" id="bitis-rekor" aria-label="Best score" hidden></div>
+    <div class="bitis-dugmeler"><button id="yeniden" aria-label="Play again"></button><button id="sonraki" aria-label="Next"></button></div></div></div>
+  <div id="uyari"></div>
+</div>
+
+<script>window.BISCO_KOK = '../';</script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { const gonder = k => { if (document.querySelector('.bh-ortu')) return setTimeout(() => gonder(k), 2000); k.active && k.active.postMessage({ sakla: performance.getEntriesByType('resource').map(x => x.name) }); }; navigator.serviceWorker.register(window.BISCO_KOK + 'sw.js').then(() => navigator.serviceWorker.ready).then(k => setTimeout(() => gonder(k), 1500)).catch(() => {}); });</script>
+<script src="../arsiv/ses/kelime/manifest.js"></script>
+<script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
+<script src="../arsiv/ses/kelime/Frankie/manifest.js"></script>
+<script src="../arsiv/ses/kelime/Brittney/manifest.js"></script>
+<script src="../arsiv/ses/kelime/Lila/manifest.js"></script>
+<script src="../arsiv/ses/soz/manifest.js"></script>
+<script src="../arsiv/ses/soz/Frankie/manifest.js"></script>
+<script src="../arsiv/ses/soz/Lila/manifest.js"></script>
+<script src="../arsiv/ses/soz/Brittney/manifest.js"></script>
+<script src="../app/kelime/liste.js"></script>
+<script src="../yol-plani/ders-plani-veri.js"></script>
+<script src="../ortak/ses-secimi.js"></script>
+<script src="../ortak/muzik.js"></script>
+<script src="../ortak/bonus.js"></script>
+<script src="../ortak/yarim.js"></script>
+<script>
+(function () {
+  'use strict';
+  const A = new URLSearchParams(location.search);
+  const RESIM_KOK = '../app/kelime/', KAR_KOK = '../app/karakter/';
+  const VERI = window.DERS_VERI || [], RESIM = window.KELIME_3B || {}, S = window.BiscoSes;
+  const uyar = m => { const u = document.getElementById('uyari'); u.textContent = (u.textContent ? u.textContent + ' · ' : '') + m; u.style.display = 'block'; };
+  if (S && !A.has('muzik')) S.videoModu(true);   // fon müziği varsayılan kapalı; cihazdaki ayar değişmez
+
+  const BOLGE = Math.min(VERI.length || 1, Math.max(1, +(A.get('bolge') || 3) | 0));
+  const B = VERI.find(v => v.no === BOLGE);
+  if (!B) { uyar('bölge yok: ' + BOLGE); return; }
+  const temaKelimeleri = b => b.dersler.slice(0, 3).flatMap(d => d.yeni).slice(0, 10);   // ders/index.html bolgeKelimeleri ile aynı
+  // 20 Aralık 2026 (oyun değerlendirmesi G: "Her 5 temada bir sürpriz durak"; kullanıcı seçimi: "Tekrar radyosu", ödül "Yıldız ve kupa").
+  // ?ders=8: tekrar radyosu. bolge 5, 10, 15 … 100 olan haritadaki yan duraktan açılır; son 5 temanın her birinden rastgele 2 kelime, toplam 10 soru.
+  // Kayıt dersler['<bölge>-8'] (ortak/bonus.js kaydet; yıldızlar sayaca eklenir, rekor aynı yerden okunur). Yapboz parçası yok (yalnızca ders 3).
+  const TEKRAR = (window.BiscoBonus && BiscoBonus.DERS) === 8, TEKRAR_BAS = Math.max(1, BOLGE - 4);
+  const KELIMELER = (() => {
+    if (!TEKRAR) return temaKelimeleri(B);
+    const r = [], gor = new Set(), kar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const temalar = VERI.filter(v => v.no >= TEKRAR_BAS && v.no <= BOLGE), pay = Math.ceil(10 / Math.max(1, temalar.length));
+    temalar.forEach(v => { let n = 0; for (const w of kar(temaKelimeleri(v))) { const a = w.en.toLowerCase(); if (n >= pay || r.length >= 10) break; if (!gor.has(a)) { gor.add(a); r.push(w); n++; } } });
+    return kar(r);
+  })();
+  const AILE_KARAKTER = { mom: 'biscomom', dad: 'biscodad', brother: 'biscobrother', sister: 'biscosister', grandma: 'biscograndma', grandpa: 'biscograndpa', aunt: 'biscoaunt', uncle: 'biscouncle' };
+  const resimYolu = w => AILE_KARAKTER[w.s] ? encodeURI(KAR_KOK + AILE_KARAKTER[w.s] + '.png') : RESIM[w.s] ? encodeURI(RESIM_KOK + RESIM[w.s]) : '';
+  KELIMELER.forEach(w => { if (!resimYolu(w)) uyar('resim yok: ' + w.s); const i = new Image(); i.src = resimYolu(w); });
+  ['biscodad-clap', 'biscodad-sad'].forEach(p => { const i = new Image(); i.src = encodeURI(KAR_KOK + p + '.png'); });
+
+  document.getElementById('rozet').textContent = TEKRAR ? TEKRAR_BAS + '–' + BOLGE : BOLGE;
+  if (TEKRAR) document.getElementById('rozet').classList.add('tekrar');
+  document.getElementById('tema').textContent = TEKRAR ? 'Review' : B.baslik;
+  document.title = (TEKRAR ? 'Review ' + TEKRAR_BAS + '–' + BOLGE : B.baslik) + ' · Bisco Radio quiz · Bisco English Words';
+  // d: ilk denemede doğru (altın); yarim: sonradan bulundu (soluk sarı); kayip: şu an kullanılmıyor (gri, çizik)
+  const YILDIZ = (d, kayip, yarim) => `<svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${d ? '#FFC93C' : yarim ? '#9C8A5A' : kayip ? '#8A8FA8' : '#4A4F8F'}" stroke="${d ? '#E0A400' : yarim ? '#C9B27A' : kayip ? '#B4B8CC' : '#6A70B0'}" stroke-width="1.3" stroke-linejoin="round"/>${kayip ? '<path d="M6 18 18 6" stroke="#D8DBE8" stroke-width="2.2" stroke-linecap="round"/>' : ''}</svg>`;
+  const NOTA = '<svg viewBox="0 0 24 24"><path d="M9 17.5V5l11-2v12.5" fill="none" stroke="#FFC93C" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3" fill="#FFC93C"/><circle cx="17.5" cy="15.5" r="3" fill="#FFC93C"/></svg>';
+  const yuvalar = document.getElementById('yuvalar');
+
+  let tohum = A.has('tohum') ? (+A.get('tohum') | 0) || 1 : 0;
+  const rastgele = () => { if (!tohum) return Math.random(); tohum = (tohum + 0x6D2B79F5) | 0; let t = Math.imul(tohum ^ (tohum >>> 15), 1 | tohum); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rastgele() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const bekle = ms => new Promise(r => setTimeout(r, ms));
+  const olay = (tur, ek) => document.dispatchEvent(new CustomEvent('radyo', { detail: Object.assign({ tur, bolge: BOLGE }, ek || {}) }));
+
+  const radyo = document.getElementById('radyo'), dad = document.getElementById('dad'), secAlan = document.getElementById('secenekler');
+  const sureCubuk = document.querySelector('#sure i'), puanEl = document.getElementById('puan');
+  const SURE = 10;
+  const komboEl = document.getElementById('kombo');
+  let seri = 0;
+  let sira = [], soru = 0, hedef = null, kilit = true, hata = 0, ilkDogru = 0, puan = 0, bitti = false, basladi = false, sureBas = 0, sureT = null, sureBitti = false;
+  const dadPoz = p => { dad.src = encodeURI(KAR_KOK + 'biscodad' + (p ? '-' + p : '-point') + '.png'); };
+  const puanYaz = () => { puanEl.innerHTML = NOTA + '<span>' + puan + '</span>'; };
+  // 16 Aralık 2026, kullanıcı: "radio da ilk giriş welcome falan ifadelerini micheal sesiyle dad söylesin, onun için bir animasyon oluştururuz 24ünden sonra aralığın".
+  // Michael (Kokoro) yeterince coşkulu bulunmadı ("hiçbiri"); ElevenLabs adaylarından Eric seçildi: "3 eric iyi, o sesle listen and tap gibi devamındaki yönergeyi de üret,
+  // arada well done, great, awesome sesleri de söylesin üst üste doğru cevaplarda kombolarda yani". Sözler ARŞİVLER\SES ARŞİVİ\Oyun yönergeleri\BiscoDad Eric (uret.ps1).
+  // Kelimeler yine Brittney. Dad'in konuşma animasyonu 24 Aralık 2026'dan sonra yapılacak; şimdilik resim hafifçe sallanır (#dad.konus).
+  const DAD_SOZ_KOK = '../arsiv/ses/yonerge/BiscoDad Eric/';
+  const OVGU = { 2: 'great', 3: 'well-done' };   // kombo: üst üste ilk denemede doğru. 2 → Great!, 3 → Well done!, 4 ve sonrası → Awesome!
+  const ovguSec = n => OVGU[n] || 'awesome';
+  function dadSoz(anahtar) {
+    return new Promise(res => {
+      if (S && !S.ses) return res();
+      const a = new Audio(encodeURI(DAD_SOZ_KOK + anahtar + '.m4a')); let oldu = false;
+      const bit = () => { if (oldu) return; oldu = true; res(); };
+      a.onended = bit; a.onerror = bit; setTimeout(bit, 6000);
+      a.play().catch(bit);
+    });
+  }
+  async function soyle() {
+    if (!S || !hedef) return;
+    radyo.classList.add('calar'); dad.classList.add('konus');
+    await S.kelime(hedef.s);
+    radyo.classList.remove('calar'); dad.classList.remove('konus');
+  }
+  // Puan barı (kullanıcı, 16 Aralık 2026: "her yanlış cevapta puanın ne kadar düştüğünü gösteren bir bar yapalım, rakamlar da yazsın").
+  // Bar = bu sorudan şu an alınabilecek puan, en çok 20. İlk denemede 10 + kalan saniye (süreyle akar), 1 yanlıştan sonra 5, 2 yanlış ya da süre bitince 2.
+  const EN_COK = 10 + SURE, sureKutu = document.getElementById('sure'), degerEl = document.getElementById('deger');
+  let barT = null, durduKalan = null;
+  const kalanHam = () => durduKalan != null ? durduKalan : sureBas ? Math.max(0, SURE - (performance.now() - sureBas) / 1000) : SURE;
+  const kalanSn = () => Math.ceil(kalanHam());   // süre başlamadan (kelime söylenirken) doğru: tam süre
+  const alinacak = () => hata === 0 && !sureBitti ? 10 + kalanSn() : hata === 1 ? 5 : 2;
+  function barYaz() {
+    const ham = hata === 0 && !sureBitti ? 10 + kalanHam() : alinacak();
+    sureCubuk.style.transform = `scaleX(${Math.max(0.04, ham / EN_COK)})`;
+    degerEl.textContent = alinacak();
+    sureKutu.classList.toggle('orta', ham < 15 && ham >= 5);
+    sureKutu.classList.toggle('az', ham < 5);
+  }
+  function eksiGoster(fark) {   // barın altına kırmızı "−N" uçar, bar sallanır
+    if (fark <= 0) return;
+    const r = sureKutu.getBoundingClientRect(), s = document.getElementById('sahne').getBoundingClientRect();
+    const p = document.createElement('div'); p.className = 'eksi-puan'; p.textContent = '−' + fark;
+    p.style.left = (r.left + r.width / 2 - s.left) + 'px'; p.style.top = (r.top - s.top) + 'px';
+    document.getElementById('sahne').appendChild(p); setTimeout(() => p.remove(), 1150);
+    sureKutu.classList.remove('dus'); void sureKutu.offsetWidth; sureKutu.classList.add('dus');
+  }
+  function sureBaslat() {
+    sureDur(); durduKalan = null; sureBitti = false; sureBas = performance.now();
+    sureT = setTimeout(sureDoldu, SURE * 1000);
+    barT = setInterval(barYaz, 100); barYaz();
+  }
+  function sureDur() {
+    clearTimeout(sureT); sureT = null; clearInterval(barT); barT = null;
+    if (sureBas && durduKalan == null) durduKalan = kalanHam();
+    barYaz();
+  }
+  // 16 Aralık 2026, kullanıcı: önce "Radyoda da gitsin", sonra "dur hakkı tamamen gitmesin ama alacağı puan azalıyor değil mi? o daha iyi öğretme açısından sanki".
+  // Soru kaybedilmez; çocuk doğru resmi kendisi bulana kadar dener, puan düşer: ilk denemede 10 + kalan saniye, 2. denemede 5, sonrası 2.
+  // Yanlış seçilen resim soluklaşır (bir daha seçilemez), hepsine sırayla dokunmak puan getirmez. 2. yanlışta ya da süre bitince doğru resim parlar.
+  // Yıldız yuvası yalnızca ilk denemede altın dolar; sonra bulunursa soluk yıldız. Bitiş yıldızları ilk denemede doğru sayısına göre.
+  function sureDoldu() {
+    if (kilit || bitti) return;
+    const once = alinacak();
+    sureBitti = true; hata = Math.max(hata, 2);
+    clearInterval(barT); barT = null; durduKalan = 0; barYaz(); eksiGoster(once - alinacak());
+    olay('sure', { s: hedef.s });
+    ipucuVer(); soyle();
+  }
+  const ipucuVer = () => { const d = secAlan.querySelector(`.secim[data-s="${CSS.escape(hedef.s)}"]`); if (d) d.classList.add('ipucu'); };
+
+  async function soruBasla() {
+    if (soru >= sira.length) return son();
+    hedef = sira[soru]; hata = 0; kilit = true; sureBitti = false; sureBas = 0; durduKalan = null; clearTimeout(sureT); clearInterval(barT); barT = null; dadPoz('');
+    if (soru > 0) yarimYaz();
+    // 19 Aralık 2026 (kullanıcı: "başka bir karakter ya da nesne koy seçenek olarak"): Mom, Aunt ve Grandma aynı soruda seçenek olmaz (görünüşleri yakın;
+    // aynı liste ders/index.html KARISAN). Yetmezse kalanlardan tamamlanır.
+    const KARISAN = [['mom', 'aunt', 'grandma'], ['go', 'come'], ['hear', 'listen'], ['wake-up', 'get-up'], ['go-to-bed', 'go-to-sleep'],
+      ['get-dressed', 'get-undressed'], ['evening', 'sunset', 'night'], ['lettuce', 'cabbage'], ['short', 'small'], ['take', 'tidy-up'],
+      ['neck', 'shoulder'], ['ukulele', 'guitar'], ['buzz', 'bee'], ['behind', 'hide']], karisir = (a, b) => a !== b && KARISAN.some(g => g.includes(a) && g.includes(b));
+    const aday = karistir(KELIMELER.filter(w => w !== hedef)), dort = [hedef];   // ("sec" adı aşağıdaki seçme işlevinindir)
+    for (const w of aday) if (dort.length < 4 && !dort.some(a => karisir(a.s, w.s))) dort.push(w);
+    for (const w of aday) if (dort.length < 4 && !dort.includes(w)) dort.push(w);
+    const ops = karistir(dort);
+    secAlan.innerHTML = '';
+    ops.forEach(w => {
+      const b = document.createElement('button'); b.className = 'secim'; b.dataset.s = w.s; b.setAttribute('aria-label', 'Picture');
+      b.innerHTML = `<img src="${resimYolu(w)}" alt="" draggable="false">`;
+      b.addEventListener('click', () => sec(b)); secAlan.appendChild(b);
+    });
+    barYaz();
+    olay('soru', { s: hedef.s, soru: soru + 1 });
+    await bekle(450);
+    kilit = false;
+    await soyle();
+    if (!kilit && hedef === sira[soru]) sureBaslat();
+  }
+  function zil() { if (!S) return; [523, 659, 784, 1047].forEach((f, i) => S.ton(f, .28, 'triangle', .1, i * .09)); }
+  function puanUcur(b, n) {
+    const r = b.getBoundingClientRect(), s = document.getElementById('sahne').getBoundingClientRect();
+    const p = document.createElement('div'); p.className = 'ucan-puan'; p.textContent = '+' + n;
+    p.style.left = (r.left + r.width / 2 - s.left) + 'px'; p.style.top = (r.top + r.height * .35 - s.top) + 'px';
+    document.getElementById('sahne').appendChild(p); setTimeout(() => p.remove(), 950);
+  }
+  async function sec(b) {
+    if (kilit || bitti || b.classList.contains('soluk')) return;
+    if (b.dataset.s === hedef.s) {
+      kilit = true;
+      sureDur();
+      const n = alinacak();
+      if (hata === 0) ilkDogru++;
+      b.classList.remove('ipucu'); b.classList.add('dogru');
+      secAlan.querySelectorAll('.secim:not(.dogru)').forEach(x => x.classList.add('soluk'));
+      zil(); puanUcur(b, n); puan += n; puanYaz(); puanEl.classList.remove('art'); void puanEl.offsetWidth; puanEl.classList.add('art');
+      const yv = yuvalar.children[soru]; if (yv) { const ilk = hata === 0 && !sureBitti; yv.className = ilk ? 'dolu' : 'yarim'; yv.innerHTML = YILDIZ(ilk, false, !ilk); }
+      dadPoz('clap'); dad.classList.remove('sevin'); void dad.offsetWidth; dad.classList.add('sevin');
+      seri = hata === 0 && !sureBitti ? seri + 1 : 0;
+      olay('dogru', { s: hedef.s, soru: soru + 1, puan: n, seri });
+      if (seri >= 2) {   // kombo: rozet ve Dad'in övgüsü
+        komboEl.textContent = '×' + seri; komboEl.classList.remove('gel'); void komboEl.offsetWidth; komboEl.classList.add('gel');
+        await bekle(450);
+        dad.classList.add('konus'); await dadSoz(ovguSec(seri)); dad.classList.remove('konus');
+        await bekle(450);
+      } else await bekle(1300);
+      soru++; soruBasla();
+    } else {
+      const once = alinacak();
+      hata++; seri = 0;
+      barYaz(); eksiGoster(once - alinacak());
+      b.classList.remove('yanlis'); void b.offsetWidth; b.classList.add('yanlis');
+      if (S) S.bip();
+      dadPoz('think');
+      olay('yanlis', { s: b.dataset.s, hedef: hedef.s, soru: soru + 1 });
+      setTimeout(() => b.classList.add('soluk'), 450);
+      if (hata >= 2) ipucuVer();
+      await bekle(380); soyle();
+    }
+  }
+
+  // yarım bırakılan radyo (22 Aralık 2026, bot denemesi): kaldığı sorudan, aynı puan ve yıldızlarla sürer (ortak/yarim.js). Bitince silinir (son).
+  // Tekrar radyosunda kelimeler her açılışta rastgele seçildiği için kayıttaki kelimeler geri konur.
+  const Y = window.BiscoYarim, yarimAn = BOLGE + '-' + ((window.BiscoBonus && BiscoBonus.DERS) || 7);
+  const yarimYaz = () => { if (Y) Y.yaz(yarimAn, { sira: sira.map(w => w.s), soru, puan, ilkDogru, seri, yuva: [...yuvalar.children].map(i => i.className) }); };
+  function yarimAc() {
+    const y = Y && Y.oku(yarimAn); if (!y) return;
+    const havuz = TEKRAR ? VERI.filter(v => v.no >= TEKRAR_BAS && v.no <= BOLGE).flatMap(temaKelimeleri) : KELIMELER, L = (y.sira || []).map(s => havuz.find(w => w.s === s));
+    if (L.length !== KELIMELER.length || L.some(w => !w) || !(y.soru > 0 && y.soru < L.length) || (y.yuva || []).length !== L.length) { Y.sil(yarimAn); return; }
+    KELIMELER.splice(0, KELIMELER.length, ...L); L.forEach(w => { const i = new Image(); i.src = resimYolu(w); });
+    sira = L.slice(); soru = y.soru; puan = y.puan || 0; ilkDogru = y.ilkDogru || 0; seri = y.seri || 0; puanYaz();
+    y.yuva.forEach((c, i) => { if (!c) return; const e = yuvalar.children[i]; e.className = c; e.innerHTML = YILDIZ(c === 'dolu', false, c !== 'dolu'); });
+  }
+
+  function kur() {
+    sira = karistir(KELIMELER); soru = 0; ilkDogru = 0; puan = 0; bitti = false; seri = 0; puanYaz();
+    yuvalar.innerHTML = KELIMELER.map(() => '<i>' + YILDIZ(false) + '</i>').join('');
+    secAlan.innerHTML = '';
+  }
+  radyo.addEventListener('click', () => { if (basladi && !bitti && hedef) soyle(); });
+  document.getElementById('oynat').addEventListener('click', async () => {
+    document.getElementById('basla').hidden = true; basladi = true; olay('basladi');
+    if (S) { S.ac(); dad.classList.add('konus'); await dadSoz('welcome-to-bisco-radio'); await bekle(250); await dadSoz('listen-and-tap'); dad.classList.remove('konus'); }
+    await bekle(300); soruBasla();
+  });
+  const yildizSayisi = () => ilkDogru >= 9 ? 3 : ilkDogru >= 6 ? 2 : 1;
+  // en iyi puan (19 Aralık 2026, oyun değerlendirmesi E15). ortak/bonus.js zaten en iyi puanı saklıyordu (dersler['<bölge>-<ders>'].puan); artık görünür:
+  // başlangıçta Play'in altında kupa + rekor (hedef), bitişte kupa + rekor; önceki rekor geçilirse kupa parlar, zil ve kıvılcım ("yeni rekor"). İlk oyunda kutlama yok.
+  const KUPA = '<svg viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#FFC93C" stroke="#B07A00" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 5H4a3 3 0 0 0 4 4M17 5h3a3 3 0 0 1-4 4" fill="none" stroke="#B07A00" stroke-width="1.6" stroke-linecap="round"/><path d="M10.5 13h3v4h-3z" fill="#F2B21C" stroke="#B07A00" stroke-width="1.4"/><rect x="7.5" y="17" width="9" height="3.5" rx="1" fill="#C9741A" stroke="#8A4E0E" stroke-width="1.4"/><path d="M10 5.5l1 1.6 1.8.2-1.3 1.2.3 1.8-1.8-.9" fill="#FFF3B0"/></svg>';
+  const rekorOku = () => { try { const k = JSON.parse(localStorage.getItem('bisco-words-ilerleme')) || {}; const d = (k.dersler || {})[BOLGE + '-' + ((window.BiscoBonus && BiscoBonus.DERS) || 7)]; return (d && d.puan) || 0; } catch (e) { return 0; } };
+  const rekorYaz = (el, n) => { el.innerHTML = KUPA + '<span>' + n + '</span>'; el.hidden = !(n > 0); };
+  rekorYaz(document.getElementById('basla-rekor'), rekorOku());
+  function yeniRekorKutla() {
+    const el = document.getElementById('bitis-rekor'); el.classList.add('yeni');
+    setTimeout(() => {
+      if (S) [784, 988, 1175, 1568].forEach((f, i) => S.ton(f, .35, 'triangle', .11, i * .1));
+      const sahne = document.getElementById('sahne'), r = sahne.getBoundingClientRect(), e = el.getBoundingClientRect();
+      for (let i = 0; i < 24; i++) { const k = document.createElement('i'); k.className = 'kivilcim'; k.style.left = (e.left - r.left + e.width / 2) + 'px'; k.style.top = (e.top - r.top + e.height / 2) + 'px';
+        k.style.background = i % 2 ? '#FFC93C' : '#FFFFFF'; const a = Math.random() * Math.PI * 2, d = r.width * (.12 + Math.random() * .2);
+        k.style.setProperty('--dx', Math.cos(a) * d + 'px'); k.style.setProperty('--dy', Math.sin(a) * d + 'px'); sahne.appendChild(k); setTimeout(() => k.remove(), 1300); }
+    }, 900);
+  }
+  function konfeti() {
+    const sahne = document.getElementById('sahne'), r = sahne.getBoundingClientRect(), renk = ['#FFC93C', '#3DB46D', '#F29B38', '#9C6ADE', '#4FA3E8', '#E8557A'];
+    for (let i = 0; i < 46; i++) {
+      const k = document.createElement('i'); k.className = 'kivilcim';
+      k.style.left = (r.width * (.15 + Math.random() * .7)) + 'px'; k.style.top = (r.height * (.3 + Math.random() * .3)) + 'px'; k.style.background = renk[i % renk.length];
+      k.style.setProperty('--dx', ((Math.random() - .5) * r.width * .9) + 'px'); k.style.setProperty('--dy', ((Math.random() - .3) * r.height * .6) + 'px');
+      k.style.animationDelay = (Math.random() * .25) + 's'; sahne.appendChild(k); setTimeout(() => k.remove(), 1600);
+    }
+  }
+  async function son() {
+    bitti = true; hedef = null; if (Y) Y.sil(yarimAn); dadPoz('clap'); konfeti();
+    if (S) S.soz('you-did-it');
+    const n = yildizSayisi();
+    document.getElementById('bitis-yildiz').innerHTML = [0, 1, 2].map(i => YILDIZ(i < n)).join('');
+    document.getElementById('bitis-puan').innerHTML = NOTA.replace(/#FFC93C/g, '#F29B38') + '<span>' + puan + '</span>';
+    const eskiRekor = rekorOku(), yeniRekor = eskiRekor > 0 && puan > eskiRekor, br = document.getElementById('bitis-rekor');
+    br.classList.remove('yeni'); rekorYaz(br, Math.max(puan, eskiRekor));
+    await bekle(900);
+    document.getElementById('bitis').hidden = false;
+    if (yeniRekor) yeniRekorKutla();
+    olay('bitti', { ilkDogru, yildiz: n, puan, rekor: Math.max(puan, eskiRekor), yeniRekor });
+    if (window.BiscoBonus) BiscoBonus.kaydet(BOLGE, n, puan);   // bonus durak kaydı (ortak/bonus.js)
+    rekorYaz(document.getElementById('basla-rekor'), rekorOku());
+  }
+  document.getElementById('yeniden').addEventListener('click', () => { document.getElementById('bitis').hidden = true; kur(); soruBasla(); });
+  document.getElementById('sonraki').addEventListener('click', () => { if (window.BiscoBonus && BiscoBonus.harita) return BiscoBonus.don(); const p = new URLSearchParams(location.search); p.set('bolge', TEKRAR ? (BOLGE + 5 > VERI.length ? 5 : BOLGE + 5) : BOLGE % VERI.length + 1); p.delete('tohum'); location.search = p.toString(); });
+  kur(); yarimAc();
+
+  window.BiscoRadyo = {
+    bolge: BOLGE, kelimeler: KELIMELER,
+    secenekler: () => [...secAlan.querySelectorAll('.secim')],
+    durum: () => ({ basladi, bitti, soru: soru + 1, hedef: hedef && hedef.s, ilkDogru, puan, kilit }),
+    oynatDugmesi: () => document.getElementById('oynat')
+  };
+})();
+</script>
+</body>
+</html>

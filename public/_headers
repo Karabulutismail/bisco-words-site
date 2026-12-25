@@ -1,0 +1,15 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), geolocation=(), microphone=(self)
+/app/*
+  Cache-Control: public, max-age=86400
+/arsiv/*
+  Cache-Control: public, max-age=86400
+/gorseller/*
+  Cache-Control: public, max-age=86400
+/hikaye/*
+  Cache-Control: public, max-age=86400
+/konusma/*
+  Cache-Control: public, max-age=604800

@@ -1,0 +1,6 @@
+{
+  "name": "bisco-words",
+  "compatibility_date": "2026-12-24",
+  "assets": { "directory": "./public/" },
+  "routes": [{ "pattern": "words.biscoenglish.com", "custom_domain": true }]
+}

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bisco English Words</title>
+<!-- 11 Aralık 2026, kullanıcı: "telefona indirmek için de picturebookta yaptığımız gibi bir B logosu koy kısayol yapınca telefon ekranına". Simgeler: uygulama-simge-uret.ps1 -->
+<meta name="description" content="Free English word game for kids: 100 themes, 1000 words. Listen, play, speak and collect stamps with BiscoKid.">
+<link rel="canonical" href="https://words.biscoenglish.com/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://words.biscoenglish.com/"><meta property="og:title" content="Bisco English Words">
+<meta property="og:description" content="A bite of English: 100 themes, 1000 words, free to play."><meta property="og:image" content="https://words.biscoenglish.com/gorseller/uygulama-simge/simge-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="gorseller/uygulama-simge/simge-192.png">
+<link rel="apple-touch-icon" href="gorseller/uygulama-simge/simge-180.png">
+<meta name="theme-color" content="#7EC3F0">
+<meta name="apple-mobile-web-app-title" content="Bisco Words">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!-- Bisco English Words · açılış ekranı (29 Kasım 2026).
+     Kullanıcı: "ilk girişi de pek beğenmedim, küresel çapta meşhur olacak bir uygulamanın girişi böyle basit olmamalı."
+     Bulutların üstünde süzülen ada (Flow, gorseller/harita/giris.jpg), logo, BiscoFamily'nin 3B karakterleri ve büyük oyna düğmesi.
+     Oyna: kamera adaya dalar, 3B dünya haritası (dunya/) açılır. Karaktere dokununca aile kelimesi söylenir. Eski harita: harita/. -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#9ED3F5;font-family:"Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#dis{position:fixed;inset:0;display:flex;justify-content:center;background:linear-gradient(#7EC3F0,#CFEBFF)}
+#sahne{position:relative;width:min(100vw,520px);height:100%;overflow:hidden;box-shadow:0 0 60px rgba(0,40,80,.35)}
+/* 30 Kasım 2026: açılış takılıyordu. Büyük resimde filter (brightness) animasyonu her karede yeniden çizim istiyordu;
+   parlama artık üstteki beyaz katmanın saydamlığıyla yapılıyor (yalnızca transform + opacity, ekran kartı çizer).
+   Animasyonlar resimler çözülene kadar bekler (body.hazir). */
+#arka{position:absolute;inset:-2%;background:url(gorseller/harita/giris.jpg) center 62%/cover no-repeat;transform-origin:50% 55%;will-change:transform;animation:gir 2.6s cubic-bezier(.2,.7,.2,1) both,nefes 14s 2.6s ease-in-out infinite alternate}
+#arka::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;will-change:opacity;animation:parla 2.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes gir{from{transform:scale(1.25) translateY(4%)}to{transform:scale(1)}}
+@keyframes parla{from{opacity:.3}to{opacity:0}}
+@keyframes nefes{from{transform:scale(1)}to{transform:scale(1.035) translateY(-.6%)}}
+#arka.dal{animation:dal 1s cubic-bezier(.6,0,.8,.4) forwards}
+#arka.dal::after{animation:parlaDal 1s cubic-bezier(.6,0,.8,.4) forwards}
+@keyframes dal{to{transform:scale(2.6) translateY(4%)}}
+@keyframes parlaDal{from{opacity:0}to{opacity:.4}}
+body:not(.hazir) #sahne, body:not(.hazir) #sahne *, body:not(.hazir) #sahne *::before, body:not(.hazir) #sahne *::after, body:not(.hazir) #arka::after{animation-play-state:paused!important}
+/* ışık huzmeleri logonun arkasında yavaşça döner */
+#isik{position:absolute;left:50%;top:15%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(rgba(255,255,255,.22) 0 7deg,rgba(255,255,255,0) 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 42%);mask-image:radial-gradient(circle,#000 0,transparent 42%);animation:don 40s linear infinite;pointer-events:none}
+@keyframes don{to{transform:rotate(360deg)}}
+.bulut{position:absolute;pointer-events:none;width:46%;aspect-ratio:2.2;background:radial-gradient(circle at 30% 62%,#fff 0 22%,transparent 23%),radial-gradient(circle at 52% 45%,#fff 0 28%,transparent 29%),radial-gradient(circle at 74% 62%,#fff 0 21%,transparent 22%),radial-gradient(ellipse at 50% 78%,#fff 0 40%,transparent 41%);filter:blur(1.5px) drop-shadow(0 6px 8px rgba(80,120,170,.25));opacity:.92;animation:bulutGec linear infinite}
+@keyframes bulutGec{from{transform:translateX(-140%)}to{transform:translateX(330%)}}
+.parilti{position:absolute;width:14px;height:14px;pointer-events:none;background:radial-gradient(circle,#fff 0 18%,transparent 20%),linear-gradient(90deg,transparent 45%,#fff 45% 55%,transparent 55%),linear-gradient(transparent 45%,#fff 45% 55%,transparent 55%);animation:pirilda 2.6s ease-in-out infinite;opacity:0}
+@keyframes pirilda{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+/* 11 Aralık 2026, kullanıcı: "bisco english başlığı altına bir alt tema gibi "Words" ekleyelim ... ana marka altındaki bir ürün gibi olacak Words ile Picture Book".
+   Logo ve ürün şeridi (#urun) birlikte süzülür (#marka). Şerit çikolata dolgulu bisküvi gibi: koyu kahve zemin, krem yazı, beyaz kenar. */
+#marka{position:absolute;left:50%;top:max(3.5%,env(safe-area-inset-top));width:min(74%,360px);transform:translateX(-50%);animation:logoGir 1.1s .5s cubic-bezier(.3,1.6,.5,1) both,logoSuz 4s 1.6s ease-in-out infinite}
+#logo{display:block;width:100%;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 6px 10px rgba(40,70,120,.35))}
+#urun{display:block;width:fit-content;margin:-4% auto 0;padding:.04em .85em .12em;font-size:min(9.5vw,44px);font-weight:900;line-height:1.15;letter-spacing:.03em;color:#FFF3D6;text-shadow:0 2px 0 #3E1E0B;background:linear-gradient(#8E5328,#5B2F14);border:3px solid #fff;border-radius:999px;box-shadow:inset 0 3px 0 rgba(255,255,255,.22),0 5px 0 #3E1E0B,0 9px 14px rgba(40,70,120,.35);animation:urunGir .7s 1.35s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes urunGir{from{transform:scale(0) rotate(-8deg)}to{transform:none}}
+@keyframes logoGir{from{transform:translate(-50%,-160%) scale(.6)}to{transform:translate(-50%,0) scale(1)}}
+@keyframes logoSuz{0%,100%{transform:translate(-50%,0) rotate(-1deg)}50%{transform:translate(-50%,-7px) rotate(1deg)}}
+/* aile: ön plandaki çimende dizilir; boylar KARAKTER KİTABI'ndaki oranlarla (Dad 100 … Kid 58) */
+#aile{position:absolute;left:4%;right:4%;bottom:-1%;height:20.5%;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+.kisi{position:relative;height:calc(var(--b)*1%);margin:0 -3.2%;pointer-events:auto;cursor:pointer;animation:kisiGir .7s cubic-bezier(.3,1.5,.5,1) both;-webkit-tap-highlight-color:transparent}
+.kisi img{height:100%;display:block;transform-origin:50% 100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3));animation:salin 3s ease-in-out infinite}
+/* 5 Aralık 2026: hareketler ortak/karakter-hareket.js'te (bekle, dokununca zıplama pozu). Kişinin eni ilk resimle sabitlenir; poz resmi ortada taşar, komşular kaymaz */
+.kisi.bh{display:flex;justify-content:center;align-items:flex-end}
+.kisi.bh img{flex:none;width:auto;max-width:none}
+.kisi.zipla img{animation:zipla .65s cubic-bezier(.3,1.4,.5,1)}
+@keyframes kisiGir{from{transform:translateY(120%)}to{transform:none}}
+@keyframes salin{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) scaleY(1.02)}}
+@keyframes zipla{0%{transform:none}35%{transform:translateY(-28%) scale(1.04,.97)}70%{transform:translateY(0) scale(1.08,.9)}100%{transform:none}}
+/* oyna düğmesi */
+/* 6 Aralık 2026: Play düğmesi ders içindeki tekrar ve ileri düğmeleriyle aynı parlak 3B dokuda (gorseller/simge/oynat.png, Flow Nano Banana 2.1) */
+#oyna{position:absolute;left:50%;bottom:21.5%;width:118px;height:118px;margin-left:-59px;border-radius:50%;border:0;padding:0;cursor:pointer;background:url(gorseller/simge/oynat-turuncu.png) center/100% 100% no-repeat;filter:drop-shadow(0 9px 8px rgba(0,0,0,.32));animation:oynaGir .8s 1.3s cubic-bezier(.3,1.7,.5,1) both,oynaAtim 1.4s 2.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#oyna svg{display:none}
+#oyna:active{transform:translateY(6px)}
+#oyna::before,#oyna::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:5px solid rgba(255,255,255,.8);animation:dalga 1.8s 2.2s ease-out infinite;pointer-events:none}
+#oyna::after{animation-delay:3.1s}
+@keyframes oynaGir{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes oynaAtim{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes dalga{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}
+#sesD{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));width:48px;height:48px;border-radius:16px;border:3px solid #fff;background:linear-gradient(#FFD36A,#F2A41E);box-shadow:0 5px 0 #B8730C,0 8px 10px rgba(0,0,0,.25);display:grid;place-items:center;padding:0;cursor:pointer;z-index:5}
+#sesD svg,#ayarD svg{width:28px;height:28px}
+#ayarD{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));width:48px;height:48px;border-radius:16px;border:3px solid #fff;background:linear-gradient(#FFD36A,#F2A41E);box-shadow:0 5px 0 #B8730C,0 8px 10px rgba(0,0,0,.25);display:grid;place-items:center;padding:0;cursor:pointer;z-index:5}
+#perde{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s;z-index:50}
+#perde.kapa{opacity:1}
+@media (prefers-reduced-motion:reduce){#arka,#isik,.bulut,.kisi img,#marka,#urun,#oyna{animation:none}}
+/* 11 Aralık 2026: giriş videosundan sonra açılış ekranı giriş animasyonu oynamadan son hâliyle gelir (videonun son karesi = bu ekran, LF);
+   yalnızca sürekli hareketler (nefes, süzülme, salınma, düğme atımı) kalır. body.poster: LF karesi çekmek için köşe düğmeleri de gizlenir (?poster). */
+body.videodan #arka{animation:nefes 14s ease-in-out infinite alternate}
+body.videodan #arka::after{animation:none;opacity:0}
+body.videodan #marka{animation:logoSuz 4s ease-in-out infinite}
+body.videodan #urun,body.videodan .kisi{animation:none}
+body.videodan #oyna{animation:oynaAtim 1.4s .8s ease-in-out infinite}
+body.poster #ayarD,body.poster #sesD,body.poster .parilti,body.poster .bulut,body.poster #oyna::before,body.poster #oyna::after{display:none}
+body.poster #marka,body.poster #oyna,body.poster .kisi img,body.poster #arka,body.poster #isik,body.poster .bulut{animation:none!important}
+/* 2 Aralık 2026: giriş müziği kapağı. Telefon tarayıcıları dokunuş olmadan ses çalmaz; ilk dokunuş müziği başlatır ve kapağı kaldırır. Yazı yok. */
+#kapak{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7vh;background:radial-gradient(circle at 50% 38%,#E6F5FF 0,#9ED3F5 55%,#6FB8EA 100%);transition:opacity .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#kapak.git{opacity:0;pointer-events:none}
+#kapak img.k-logo{width:min(70vw,340px);filter:drop-shadow(0 0 10px #fff) drop-shadow(0 6px 10px rgba(40,70,120,.35));animation:logoSuz2 4s ease-in-out infinite}
+@keyframes logoSuz2{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+#kapak .k-dokun{position:relative;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 8px 0 rgba(60,120,180,.35),0 0 0 10px rgba(255,255,255,.35);animation:oynaAtim 1.4s ease-in-out infinite}
+#kapak .k-dokun::before,#kapak .k-dokun::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:5px solid rgba(255,255,255,.85);animation:dalga 1.8s ease-out infinite}
+#kapak .k-dokun::after{animation-delay:.9s}
+#kapak .k-el{position:absolute;left:50%;top:50%;width:58px;height:87px;margin:-14px 0 0 -18px;animation:kEl 1.4s ease-in-out infinite;filter:drop-shadow(0 5px 4px rgba(0,0,0,.3))}
+@keyframes kEl{0%,100%{transform:translate(10px,14px)}45%{transform:translate(0,0) scale(.92)}55%{transform:translate(0,0) scale(.92)}}
+@media (prefers-reduced-motion:reduce){#kapak *{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="dis"><div id="sahne">
+  <div id="arka"></div>
+  <div id="isik"></div>
+  <div class="bulut" style="top:29%;animation-duration:70s;animation-delay:-20s"></div>
+  <div class="bulut" style="top:44%;width:34%;animation-duration:52s;animation-delay:-41s;opacity:.8"></div>
+  <div class="bulut" style="top:63%;width:52%;animation-duration:88s;animation-delay:-5s"></div>
+  <!-- 30 Kasım 2026: MASTER LOGO (saydam ASIL'dan 800 px; eski düz logo ARŞİVLER\LOGO'da kaldı) -->
+  <div id="marka"><img id="logo" src="gorseller/logo/biscoenglish-master-logo-800.png" alt="BiscoEnglish"><span id="urun">Words</span></div>
+  <button id="oyna" aria-label="Play"><svg viewBox="0 0 40 40"><path d="M11 6 L34 20 L11 34 Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg></button>
+  <div id="aile"></div>
+  <button id="ayarD" aria-label="Settings"></button>
+  <button id="sesD" aria-label="Sound"><svg viewBox="0 0 32 32" id="sesIkon"></svg></button>
+</div></div>
+<div id="perde"></div>
+
+<!-- açılışta epik müzik girişi, sonra ezgi hafif sürer (ortak/muzik.js, 2 Aralık 2026) -->
+<script>window.BISCO_EPIK_GIRIS = true;</script>
+<!-- gösteri modu (13 Aralık 2026, Diorama Shorts 1–10 açılıştan başlar): yalnızca adreste ?gosteri varken ya da stüdyonun çerçevesinde etkin; gelistirme.js'ten önce -->
+<script>window.BISCO_KOK = '';</script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { const gonder = k => { if (document.querySelector('.bh-ortu')) return setTimeout(() => gonder(k), 2000); k.active && k.active.postMessage({ sakla: performance.getEntriesByType('resource').map(x => x.name) }); }; navigator.serviceWorker.register(window.BISCO_KOK + 'sw.js').then(() => navigator.serviceWorker.ready).then(k => setTimeout(() => gonder(k), 1500)).catch(() => {}); });</script>
+<script src="ortak/gosteri.js"></script>
+<!-- deneme dönemi: dışarıdan girilince ilk kullanıcı gibi başla (muzik.js'ten önce) -->
+<script src="ortak/gelistirme.js"></script>
+<script src="ortak/yeni-baslangic.js"></script>
+<script src="arsiv/ses/kelime/manifest.js"></script>
+<script src="arsiv/ses/kelime/Puck/manifest.js"></script>
+<script src="arsiv/ses/kelime/Frankie/manifest.js"></script>
+<script src="arsiv/ses/kelime/Brittney/manifest.js"></script>
+<script src="arsiv/ses/kelime/Lila/manifest.js"></script>
+<script src="arsiv/ses/soz/manifest.js"></script>
+<script src="arsiv/ses/soz/Frankie/manifest.js"></script>
+<script src="arsiv/ses/soz/Lila/manifest.js"></script>
+<script src="arsiv/ses/soz/Brittney/manifest.js"></script>
+<script src="ortak/ses-secimi.js"></script>
+<script src="ortak/muzik.js"></script>
+<script src="ortak/arayuz-yazilari.js"></script>
+<script src="ortak/dil.js"></script>
+<script src="ortak/hikaye.js"></script>
+<script src="ortak/ayarlar.js"></script>
+<script src="ortak/karakter-hareket.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const KAR_KOK = 'app/karakter/';
+if (window.BiscoHareket) BiscoHareket.kok(KAR_KOK);
+// soldan sağa: Sister, Mom, Kid (önde, ortada), Dad, Brother. b: boy (KARAKTER KİTABI), s: dokununca söylenen kelime
+const AILE = [
+  { k: 'biscosister', b: 88, s: 'sister' }, { k: 'biscomom', b: 94, s: 'mom' }, { k: 'biscokid', b: 58, s: 'hello', on: 1 },
+  { k: 'biscodad', b: 100, s: 'dad' }, { k: 'biscobrother', b: 76, s: 'brother' }];
+AILE.forEach((a, i) => {
+  const d = document.createElement('div'); d.className = 'kisi'; d.style.setProperty('--b', a.b); d.style.animationDelay = (1.5 + i * .12) + 's';
+  if (a.on) d.style.zIndex = 2;
+  d.innerHTML = `<img alt="" src="${KAR_KOK}${a.k}.png" style="animation-delay:${-i * .6}s">`;
+  if (window.BiscoHareket) {
+    BiscoHareket.kur(d, a.k, { boy: true });
+    const im = d.querySelector('img'), sabitle = () => { if (im.offsetWidth) d.style.width = im.offsetWidth + 'px'; };
+    if (im.complete) requestAnimationFrame(sabitle); else im.addEventListener('load', sabitle, { once: true });
+  }
+  d.addEventListener('click', () => { BiscoSes.kelime(a.s);
+    if (window.BiscoHareket) { BiscoHareket.oyna(d, 'zipla'); return; } d.classList.remove('zipla'); void d.offsetWidth; d.classList.add('zipla'); });
+  $('#aile').appendChild(d);
+});
+// açılış animasyonu arka plan, logo ve karakter resimleri çözülünce başlar (en çok 1,5 sn beklenir); yoksa ilk saniyede takılıyordu
+(function () {
+  const coz = src => { const i = new Image(); i.src = src; return i.decode ? i.decode().catch(() => {}) : Promise.resolve(); };
+  const bekle = [coz('gorseller/harita/giris.jpg'), coz($('#logo').src), ...AILE.map(a => coz(KAR_KOK + a.k + '.png'))];
+  // 2 Aralık 2026, kullanıcı: "bir deklipten önceki ilk ekrana da bir giriş müziği koyalım, tıklayana kadar çalsın tekrar tekrar" → seçimler: dokunma kapağı,
+  // Bisco Bounce. Telefon tarayıcıları dokunuş olmadan ses çalmaz: önce kapak (logo + dokunan el, yazı yok); ilk dokunuş müziği başlatır (ortak/muzik.js
+  // ilk dokunuşta başlar), kapak kalkar, açılış animasyonu müzikle birlikte başlar. Müzik Oyna'ya basılana kadar döner (Oyna'da video susturur ya da harita açılır).
+  // Ses daha önce açılmışsa (ör. bilgisayarda) kapak çıkmaz, müzik hemen başlar.
+  // Aynı gün sonra (kullanıcı: "ilk girişte fazladan bir tıklama sayfası geliyor"): kapak kaldırıldı. Müzik ses izinliyse hemen, değilse (telefonda)
+  // açılış ekranına ilk tamamlanan dokunuşta başlar (ortak/muzik.js; karaktere ya da herhangi bir yere dokunmak yeter, Oyna dahil).
+  let resimHazir = false, kapakGitti = true;
+  const animasyonuBaslat = () => { if (resimHazir && kapakGitti) requestAnimationFrame(() => document.body.classList.add('hazir')); };
+  const a = BiscoSes.ac && BiscoSes.ac(); if (a && a.state === 'running') BiscoSes.muzikBaslat();
+  Promise.race([Promise.all(bekle), new Promise(r => setTimeout(r, 1500))]).then(() => { resimHazir = true; animasyonuBaslat(); });
+})();
+// gökyüzünde pırıltılar
+for (let i = 0; i < 12; i++) {
+  const p = document.createElement('i'); p.className = 'parilti';
+  p.style.cssText = `left:${5 + Math.random() * 90}%;top:${18 + Math.random() * 40}%;animation-delay:${(Math.random() * 2.6).toFixed(2)}s;transform:scale(${.5 + Math.random() * .7})`;
+  $('#sahne').insertBefore(p, $('#marka'));
+}
+function sesIkonu() {
+  $('#sesIkon').innerHTML = `<path d="M5 12 H10 L17 6 V26 L10 20 H5 Z" fill="#FFF3D6" stroke="#5B2F1C" stroke-width="2.6" stroke-linejoin="round"/>` +
+    (BiscoSes.ses ? `<path d="M21 11 Q25 16 21 21 M24 8 Q30 16 24 24" fill="none" stroke="#5B2F1C" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M21 12 L28 20 M28 12 L21 20" stroke="#E0392B" stroke-width="3" stroke-linecap="round"/>`);
+}
+$('#sesD').addEventListener('click', () => { BiscoSes.sesAc(!BiscoSes.ses); sesIkonu(); });
+sesIkonu();
+let gidiyor = false;
+// sol üstteki ayarlar düğmesi (2 Aralık 2026): haritadakiyle aynı Ayarlar penceresi (yazılış, ana dil, ses); kapanınca ses simgesi yenilenir
+$('#ayarD').innerHTML = BiscoAyarlar.DISLI;
+$('#ayarD').addEventListener('click', () => { BiscoSes.tik(); BiscoAyarlar.ac({ kapaninca: sesIkonu }); });
+$('#oyna').addEventListener('click', async () => {
+  if (gidiyor) return;
+  // 30 Kasım 2026, kullanıcı: "her etkinlik başında okuyor okumuyor diye sormasın, sadece oyun ilk indirilip başladığında videodan sonra sorsun".
+  // "Okuyabiliyor mu?" sorusu artık burada değil: video biter, harita açılır, seçim yapılmamışsa soru haritanın üstünde bir kez çıkar (dunya/index.html).
+  gidiyor = true;
+  // 30 Kasım 2026: uygulama ilk açıldığında video bir kez oynar. 11 Aralık 2026'dan beri video sayfa açılınca oynar (aşağıda); buradaki satır
+  // yalnızca video bir sebeple oynamadıysa (izlenmedi) Oyna'da oynatır. Sonraki açılışlarda video yalnızca haritadaki film düğmesiyle izlenir.
+  if (window.BiscoHikaye && !BiscoHikaye.izlendi()) { BiscoHikaye.oynat('', () => { location.href = 'dunya/?giris=1'; }); return; }
+  BiscoSes.parilti();
+  document.querySelectorAll('.kisi').forEach((d, i) => setTimeout(() => { d.classList.remove('zipla'); void d.offsetWidth; d.classList.add('zipla'); }, i * 90));
+  const s = BiscoSes.soz('lets-go');
+  setTimeout(() => $('#arka').classList.add('dal'), 350);
+  await Promise.race([s, new Promise(r => setTimeout(r, 1500))]);
+  $('#perde').classList.add('kapa');
+  setTimeout(() => location.href = 'dunya/?giris=1', 480);
+});
+// 11 Aralık 2026, kullanıcı: "girince ilk video oynasın, isteyen atlayabilir yapalım videoyu", sonra "önce gökyüzü ekranımız gelecek play diyince video başlayacak".
+// İlk açılışta önce kapak (hikaye/kapak.jpg: gökyüzü, logo, turuncu oyna düğmesi = videonun ilk karesi) gelir; dokununca giriş videosu sesli oynar.
+// Video bu açılış ekranının görüntüsüyle biter (LF); ekran giriş animasyonu oynamadan son hâliyle gelir (body.videodan). Köşede "geç" düğmesi var.
+// Bir kez izlenince (ya da geçilince) Oyna doğrudan haritaya gider; yeniden izlemek için haritadaki film düğmesi.
+// ?poster: LF karesini çekmek için (video yok, animasyonsuz son hâl, köşe düğmeleri gizli).
+if (new URLSearchParams(location.search).has('poster')) document.body.classList.add('videodan', 'poster');
+// 19 Aralık 2026 (oyun değerlendirmesi F19: "Açılışta Play'e iki kez basılıyor"; kullanıcı: "Pul hikâyesi iki kez"). Çocuk kapaktaki Play'e basıyordu, video bu ekranla
+// bitince bir kez daha Oyna'ya basması gerekiyordu. Artık video bitince ya da geçilince ekran 0,8 sn görünür ve Oyna kendiliğinden çalışır (Let's go, perde, harita).
+// Hikâye yine yalnızca ilk açılışta çıkar (bisco-words-hikaye); sonra yalnızca haritadaki film düğmesiyle.
+else if (window.BiscoHikaye && !BiscoHikaye.izlendi()) { document.body.classList.add('videodan'); BiscoHikaye.oynat('', () => setTimeout(() => { if (!gidiyor) $('#oyna').click(); }, 800), { kapak: true, tabela: 'Words' }); }
+// geri tuşuyla dönülünce sayfa önbellekten gelir: düğme yeniden çalışsın
+addEventListener('pageshow', e => { if (e.persisted) { gidiyor = false; $('#perde').classList.remove('kapa'); $('#arka').classList.remove('dal'); } });
+</script>
+</body>
+</html>
